@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel do barbeiro — Barbearia Bruno</title>
+  <meta name="theme-color" content="#16181c">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme-init.js"></script>
+</head>
+<body>
+  <div class="pole-bar" aria-hidden="true"></div>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Barbearia Bruno">
+        <img src="img/logo.png" alt="" width="40" height="40">
+        <span data-i18n="adminTitle">Painel do barbeiro</span>
+      </a>
+      <button class="tool" id="logoutBtn" type="button" hidden data-i18n="logout">Sair</button>
+      <button class="tool" id="langBtn" type="button" aria-label="Mudar idioma / Change language">EN</button>
+      <button class="tool" id="themeBtn" type="button" aria-label="Alternar tema"></button>
+    </div>
+  </header>
+
+  <main class="wrap admin-main">
+    <div class="banner" id="adminBanner" role="status" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+      <span id="adminBannerText"></span>
+    </div>
+
+    <form class="card login" id="loginForm" novalidate>
+      <span class="kicker" aria-hidden="true"></span>
+      <h3 data-i18n="adminTitle">Painel do barbeiro</h3>
+      <div class="field">
+        <label for="pass" data-i18n="password">Senha</label>
+        <input id="pass" type="password" autocomplete="current-password" required maxlength="200">
+      </div>
+      <div class="form-error" id="loginError" role="alert"></div>
+      <button class="btn btn-primary btn-block" type="submit" data-i18n="enter">Entrar</button>
+      <p class="fine"><a href="./" data-i18n="back">Ver site</a></p>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="toolbar">
+        <div class="field">
+          <label for="aDate" data-i18n="date">Data</label>
+          <input id="aDate" type="date">
+        </div>
+        <div class="field">
+          <label for="aDays" data-i18n="showDays">Mostrar</label>
+          <select id="aDays" class="tool">
+            <option value="1" data-i18n="day1">1 dia</option>
+            <option value="7" data-i18n="day7">7 dias</option>
+          </select>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button" data-i18n="refresh">Atualizar</button>
+      </div>
+      <p class="fine" data-i18n="blockHelp">Toque num horário livre para bloquear. Toque num bloqueado para liberar.</p>
+      <div id="days" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="agenda-core.js"></script>
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
