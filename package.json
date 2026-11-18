@@ -1,0 +1,9 @@
+{
+  "name": "barbearia-agenda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agenda online da Barbearia Bruno (Netlify Functions + Netlify Blobs)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.9"
+  }
+}
