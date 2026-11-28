@@ -1,8 +1,6 @@
 /* ============================================================
    CONFIGURAÇÃO DA BARBEARIA  —  edite só este arquivo
    ------------------------------------------------------------
-   • Itens marcados com  ⚠ PLACEHOLDER  são exemplos: troque
-     pelos dados reais antes de divulgar o site.
    • Dias da semana: 0 = domingo, 1 = segunda ... 6 = sábado.
      null = fechado.  ["09:00", "19:00"] = abre 09h, fecha 19h.
    • Depois de editar, publique de novo no Netlify.
@@ -43,19 +41,19 @@ var BARBEARIA_CONFIG = {
   // Datas fechadas (feriados, folgas). Formato AAAA-MM-DD.
   feriados: ["2026-12-25", "2027-01-01"],
 
-  // Serviços. duracao em minutos (múltiplo do intervalo). ⚠ PREÇOS PLACEHOLDER
+  // Serviços. duracao em minutos (múltiplo do intervalo).
+  // Os PREÇOS não ficam aqui: o dono define (ou oculta) no painel do barbeiro, em /admin.html.
   servicos: [
     { id: "corte", nome: { pt: "Corte", en: "Haircut" },
       descricao: { pt: "Corte masculino com acabamento na navalha", en: "Men's cut with straight-razor finish" },
-      duracao: 30, preco: 40 },
+      duracao: 30 },
     { id: "barba", nome: { pt: "Barba", en: "Beard" },
       descricao: { pt: "Barba", en: "Beard" },
-      duracao: 30, preco: 30 },
+      duracao: 30 },
     { id: "combo", nome: { pt: "Corte + Barba", en: "Haircut + Beard" },
       descricao: { pt: "O pacote completo", en: "The full package, discounted" },
-      duracao: 60, preco: 65 }
-  ],
-  precosSaoExemplo: false // true = mostra o aviso "preços de exemplo". Mude para false com os preços reais.
+      duracao: 60 }
+  ]
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = BARBEARIA_CONFIG;

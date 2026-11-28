@@ -37,7 +37,9 @@
     return BB.api.adminGet(pass, date, days).then(function (r) {
       if (handleAuthError(r)) return false;
       if (r.status !== 200) { BB.toast(t("errGeneric")); return false; }
-      data = r.body.days; showPanel(); render(); return true;
+      data = r.body.days; showPanel(); render();
+      if (r.body.settings && !pricesDirty) renderPrices(r.body.settings);
+      return true;
     }).catch(function () { BB.toast(t("errNet")); return false; });
   }
 
@@ -110,6 +112,45 @@
     });
   }
 
+  /* preços dos serviços (o site só mostra se a caixa estiver marcada) */
+  var pricesDirty = false, lastSettings = null;
+  function renderPrices(st) {
+    lastSettings = st;
+    var g = $("pricesGrid"); g.textContent = "";
+    CFG.servicos.forEach(function (sv) {
+      var v = st.prices ? st.prices[sv.id] : null;
+      var inp = el("input", { id: "price-" + sv.id, "data-id": sv.id, inputmode: "decimal", maxlength: "8", placeholder: "—", autocomplete: "off",
+        value: v == null ? "" : (v % 1 ? v.toFixed(2) : String(v)).replace(".", BB.lang() === "en" ? "." : ",") });
+      g.appendChild(el("div", { class: "field" }, [
+        el("label", { for: inp.id, text: BB.svcName(sv) + " (R$)" }), inp
+      ]));
+    });
+    $("showPrices").checked = !!st.showPrices;
+  }
+  $("pricesForm").addEventListener("input", function () { pricesDirty = true; });
+  $("pricesForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var out = {}, bad = null;
+    document.querySelectorAll("#pricesGrid input").forEach(function (i) {
+      var raw = i.value.trim().replace(/\s/g, "").replace("R$", "");
+      if (!raw) { out[i.getAttribute("data-id")] = null; i.removeAttribute("aria-invalid"); return; }
+      raw = raw.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+      var n = Number(raw);
+      if (!/^\d+(\.\d{1,2})?$/.test(raw) || n > 10000) { bad = bad || i; i.setAttribute("aria-invalid", "true"); return; }
+      i.removeAttribute("aria-invalid");
+      out[i.getAttribute("data-id")] = n;
+    });
+    if (bad) { BB.toast(t("errPrice")); bad.focus(); return; }
+    var show = $("showPrices").checked;
+    BB.api.adminPost(pass, { action: "saveSettings", prices: out, showPrices: show }).then(function (r) {
+      if (handleAuthError(r)) return;
+      if (r.status !== 200) { BB.toast(r.body && r.body.error === "price" ? t("errPrice") : t("errGeneric")); return; }
+      pricesDirty = false; renderPrices(r.body.settings);
+      var any = show && Object.keys(r.body.settings.prices).some(function (k) { return r.body.settings.prices[k] != null; });
+      BB.toast(any ? t("pricesSaved") : t("pricesHidden"));
+    }).catch(function () { BB.toast(t("errNet")); });
+  });
+
   /* formulário "marcar horário manualmente" (cliente que ligou ou chegou na hora) */
   var manualSvc = {};
   function manualForm(d, booked) {
@@ -176,7 +217,7 @@
   $("aDays").addEventListener("change", load);
 
   BB.initChrome();
-  BB.onLang(function () { if (data) render(); });
+  BB.onLang(function () { if (data) render(); if (lastSettings && !pricesDirty) renderPrices(lastSettings); });
   $("aDate").value = Core.nowInTz(CFG.fusoHorario).date;
   BB.api.detect().then(function (m) {
     var msg = m === "demo" ? t("adminDemo") : (m === "whatsapp" || m === "fallback") ? t("bannerFallback") : "";

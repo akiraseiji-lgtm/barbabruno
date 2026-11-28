@@ -4,6 +4,11 @@
   var BB = window.BB, CFG = BB.CFG, Core = BB.Core, t = BB.t;
   var $ = function (id) { return document.getElementById(id); };
 
+  var prices = { showPrices: false, prices: {} }; // vem do painel do barbeiro
+  function priceOf(s) {
+    var v = prices.showPrices && prices.prices ? prices.prices[s.id] : null;
+    return typeof v === "number" && isFinite(v) ? v : null;
+  }
   var state = { service: null, date: null, time: null, slots: null, loadToken: 0, sending: false, lastBooking: null };
 
   function el(tag, attrs, children) {
@@ -83,14 +88,12 @@
         el("span", { class: "svc-name", text: BB.svcName(s) }),
         el("span", { class: "svc-desc", text: BB.svcDesc(s) }),
         el("span", { class: "svc-meta" }, [
-          el("span", { class: "svc-price", text: BB.money(s.preco) + (CFG.precosSaoExemplo ? "*" : "") }),
+          priceOf(s) != null ? el("span", { class: "svc-price", text: BB.money(priceOf(s)) }) : el("span"),
           el("span", { class: "svc-time", text: s.duracao + " " + t("min") })
         ])
       ]);
       box.appendChild(btn);
     });
-    var note = $("priceNote");
-    note.hidden = !CFG.precosSaoExemplo; note.textContent = t("priceNote");
   }
   function pickService(id, focus) {
     state.service = id; // renderSlots desmarca o horário se o novo serviço não couber nele
@@ -227,7 +230,9 @@
     $("sumService").textContent = s ? BB.svcName(s) + " · " + s.duracao + " " + t("min") : "—";
     $("sumDate").textContent = state.date ? BB.fmtDate(state.date, { weekday: "short", day: "2-digit", month: "short" }) : "—";
     $("sumTime").textContent = state.time ? state.time + (s ? " – " + Core.toTime(Core.toMin(state.time) + s.duracao) : "") : "—";
-    $("sumPrice").textContent = s ? BB.money(s.preco) + (CFG.precosSaoExemplo ? "*" : "") : "—";
+    var pv = s ? priceOf(s) : null;
+    $("sumPriceRow").hidden = pv == null;
+    $("sumPrice").textContent = pv != null ? BB.money(pv) : "—";
     $("submitBtn").disabled = !(s && state.date && state.time) || state.sending;
     $("submitBtn").firstElementChild.textContent = state.sending ? t("sending") : offline() ? t("confirmWa") : t("confirm");
   }
@@ -317,8 +322,8 @@
     $("doneError").textContent = "";
     var tk = $("ticket"); tk.textContent = "";
     [[t("sumService"), BB.svcName(s)], [t("sumDate"), BB.fmtDate(b.date)], [t("sumTime"), b.time + " – " + Core.toTime(Core.toMin(b.time) + s.duracao)],
-      [t("fName"), Core.cleanText(b.name, 60)], [t("sumPrice"), BB.money(s.preco) + (CFG.precosSaoExemplo ? "*" : "")]]
-      .forEach(function (r) { tk.appendChild(el("div", null, [el("span", { text: r[0] }), el("b", { text: r[1] })])); });
+      [t("fName"), Core.cleanText(b.name, 60)], priceOf(s) != null ? [t("sumPrice"), BB.money(priceOf(s))] : null]
+      .filter(Boolean).forEach(function (r) { tk.appendChild(el("div", null, [el("span", { text: r[0] }), el("b", { text: r[1] })])); });
     var wa = $("doneWa");
     wa.href = BB.waLink(waText(saved ? "waMsg" : "waMsgReq", { service: b.service, date: b.date, time: b.time, name: Core.cleanText(b.name, 60), note: b.note }));
     wa.textContent = saved ? t("sendWa") : t("sendWaReq");
@@ -371,7 +376,12 @@
   BB.initChrome();
   BB.onLang(renderAll);
   renderStatic(); renderServices(); renderDates(); refreshSteps();
-  BB.api.detect().then(function () { renderBanner(); refreshSteps(); if (state.date) loadSlots(); });
+  BB.api.detect().then(function () {
+    renderBanner(); refreshSteps(); if (state.date) loadSlots();
+    return BB.api.settings().then(function (r) {
+      if (r.status === 200 && r.body) { prices = r.body; renderServices(); refreshSteps(); }
+    });
+  }).catch(function () {});
   // atualiza horários que "passaram" a cada minuto
   setInterval(function () { renderStatic(); if (state.date && state.busy != null) renderSlots(); }, 60000);
 })();

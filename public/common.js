@@ -52,6 +52,8 @@
       blockHelp: "Toque num horário livre para bloquear (ex.: compromisso). Toque num bloqueado para liberar.",
       bookingsN: "{n} agendamento(s)", sessionExpired: "Sessão expirada. Entre de novo.", adminDemo: "Modo demonstração: qualquer senha entra e os dados ficam só neste navegador.",
       msgClient: "Mensagem",
+      pricesTitle: "Preços dos serviços", showPricesLbl: "Mostrar preços no site", pricesHelp: "Deixe em branco para não mostrar o preço daquele serviço. Desmarcando a caixa, o site fica sem nenhum preço.",
+      savePrices: "Salvar preços", pricesSaved: "Preços salvos. Já aparecem no site.", pricesHidden: "Salvo. O site está sem preços.", errPrice: "Preço inválido. Use só números, ex.: 45 ou 37,50.",
       manualTitle: "Marcar horário manualmente", manualBtn: "Marcar", phoneOpt: "Telefone (opcional)", service: "Serviço", time: "Horário",
       manualOk: "Agendamento manual salvo.", clearDay: "Limpar o dia", confirmClear: "Apagar TODOS os agendamentos e bloqueios deste dia? Clique de novo para confirmar.",
       clearedOk: "Dia limpo.", manualTag: "manual", noFreeSlots: "Sem horários livres", fixErrors: "Confira nome e telefone."
@@ -102,6 +104,8 @@
       blockHelp: "Tap a free time to block it (e.g. appointment). Tap a blocked one to release it.",
       bookingsN: "{n} booking(s)", sessionExpired: "Session expired. Sign in again.", adminDemo: "Demo mode: any password works and data stays in this browser.",
       msgClient: "Message",
+      pricesTitle: "Service prices", showPricesLbl: "Show prices on the site", pricesHelp: "Leave blank to hide that service's price. Unchecking the box hides all prices.",
+      savePrices: "Save prices", pricesSaved: "Prices saved. They now show on the site.", pricesHidden: "Saved. The site shows no prices.", errPrice: "Invalid price. Use numbers only, e.g. 45 or 37.50.",
       manualTitle: "Add a booking manually", manualBtn: "Add", phoneOpt: "Phone (optional)", service: "Service", time: "Time",
       manualOk: "Manual booking saved.", clearDay: "Clear the day", confirmClear: "Delete ALL bookings and blocks on this day? Click again to confirm.",
       clearedOk: "Day cleared.", manualTag: "manual", noFreeSlots: "No free times", fixErrors: "Check name and phone."
@@ -189,6 +193,8 @@
     return { entries: entries, dayClosed: !!db.days[date] };
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  var DEMO_SET = "bb-demo-settings";
+  function demoSettings() { try { return JSON.parse(localStorage.getItem(DEMO_SET)) || { showPrices: false, prices: {} }; } catch (e) { return { showPrices: false, prices: {} }; } }
   var demo = {
     slots: function (date) {
       if (!Core.isOpenDay(CFG, date) || !Core.dateInWindow(CFG, date)) return { status: 200, body: { date: date, dayClosed: true, busy: [] } };
@@ -224,9 +230,15 @@
           bookings: d.entries.filter(function (e) { return e.type === "booking" && e.primary; }),
           blocks: d.entries.filter(function (e) { return e.type === "block"; }).map(function (e) { return e.time; }) });
       }
-      return { status: 200, body: { days: out } };
+      return { status: 200, body: { days: out, settings: demoSettings() } };
     },
     adminPost: function (b) {
+      if (b.action === "saveSettings") {
+        var pr = {};
+        CFG.servicos.forEach(function (sv) { var v = b.prices && b.prices[sv.id]; pr[sv.id] = v === "" || v == null ? null : Number(v); });
+        try { localStorage.setItem(DEMO_SET, JSON.stringify({ showPrices: !!b.showPrices, prices: pr })); } catch (e) {}
+        return { status: 200, body: { ok: true, settings: demoSettings() } };
+      }
       var db = demoDb();
       if (b.action === "cancel") Object.keys(db.slots).forEach(function (k) { if (db.slots[k].id === b.id) delete db.slots[k]; });
       else if (b.action === "block") { if (db.slots[b.date + " " + b.time]) return { status: 409, body: { error: "taken" } }; db.slots[b.date + " " + b.time] = { type: "block", time: b.time, date: b.date }; }
@@ -275,6 +287,11 @@
     book: function (payload) {
       if (mode === "demo") return Promise.resolve(demo.book(payload));
       return fetchJson("/api/book", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    },
+    settings: function () {
+      if (mode === "demo") { var d = demoSettings(); return Promise.resolve({ status: 200, body: d.showPrices ? d : { showPrices: false, prices: {} } }); }
+      if (mode !== "online") return Promise.resolve({ status: 200, body: { showPrices: false, prices: {} } });
+      return fetchJson("/api/settings", { cache: "no-store" }, 8000);
     },
     cancel: function (payload) {
       if (mode === "demo") return Promise.resolve(demo.cancel(payload));

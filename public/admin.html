@@ -46,6 +46,13 @@
     </form>
 
     <div id="panel" hidden>
+      <form class="card prices-card" id="pricesForm" novalidate>
+        <h3 data-i18n="pricesTitle">Preços dos serviços</h3>
+        <p class="fine" data-i18n="pricesHelp">Deixe em branco para não mostrar o preço daquele serviço.</p>
+        <div class="prices-grid" id="pricesGrid"></div>
+        <label class="check"><input type="checkbox" id="showPrices"> <span data-i18n="showPricesLbl">Mostrar preços no site</span></label>
+        <button class="btn btn-primary btn-sm" type="submit" data-i18n="savePrices">Salvar preços</button>
+      </form>
       <div class="toolbar">
         <div class="field">
           <label for="aDate" data-i18n="date">Data</label>

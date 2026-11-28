@@ -6,18 +6,16 @@ Site onde o cliente agenda corte/barba, vê os horários já ocupados e confirma
 
 | Arquivo | Para que serve |
 |---|---|
-| `public/config.js` | **Único arquivo que você edita**: WhatsApp, endereço, Instagram, serviços, preços, horários, feriados |
+| `public/config.js` | WhatsApp, endereço, Instagram, serviços, horários, feriados (os **preços** ficam no painel) |
 | `public/index.html` | Site do cliente |
 | `public/admin.html` | Painel do barbeiro |
 | `netlify/` | Servidor gratuito do Netlify que guarda os agendamentos |
 | `netlify.toml`, `package.json`, `package-lock.json` | Configuração do Netlify (não mexer) |
 | `barbearia-agenda-netlify.zip` | Tudo junto, para a publicação rápida |
 
-## Antes de publicar
-
-Já estão preenchidos: WhatsApp (11) 96350-9004, Rua Vicente Listo, 16 — Jardim Princesa e Instagram @vilelabruno1989.
-
-**Falta só os preços.** Abra `public/config.js` no Bloco de Notas, troque os valores `preco:` de cada serviço e mude `precosSaoExemplo: true` para `false` (isso tira o aviso "preços de exemplo"). Salve.
+## Preços
+Os preços **não ficam no código**. O site começa sem preço nenhum. Para mostrar:
+abra `/admin.html` → card **Preços dos serviços** → digite o valor de cada serviço (em branco = não mostra) → marque **Mostrar preços no site** → **Salvar preços**. Muda na hora, sem publicar de novo e sem gastar créditos.
 
 ## Publicar no Netlify (grátis) — passo a passo
 
@@ -56,6 +54,7 @@ No GitHub, abra o arquivo (ex.: `public/config.js`), clique no **lápis**, edite
 > Atalho (não garantido): logado no Netlify, arrastar o `barbearia-agenda-netlify.zip` em **app.netlify.com/drop**. Se o teste da Parte 4 não der `ok`, use o caminho do GitHub.
 
 ## Painel do barbeiro (`/admin.html`)
+- **Preços**: definir, mudar ou ocultar os preços do site.
 - **Ver a agenda** de 1 ou 7 dias, com nome, serviço, telefone e observação. Botão de WhatsApp para falar com o cliente.
 - **Cancelar** um agendamento (clique duas vezes para confirmar).
 - **Bloquear horário**: toque num horário livre (ex.: compromisso). Toque de novo para liberar.

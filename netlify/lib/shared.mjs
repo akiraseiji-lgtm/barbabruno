@@ -14,6 +14,18 @@ export function store() {
 export const keySlot = (date, time) => `s/${date}/${time.replace(":", "")}`;
 export const keyDay = (date) => `d/${date}`;
 export const prefixDay = (date) => `s/${date}/`;
+export const keySettings = "config/precos";
+
+/* Preços definidos pelo dono no painel. Sem nada salvo = site sem preço. */
+export async function readSettings(st) {
+  const v = await st.get(keySettings, { type: "json" });
+  const prices = {};
+  CFG.servicos.forEach((s) => {
+    const p = v && v.prices ? v.prices[s.id] : null;
+    prices[s.id] = typeof p === "number" && isFinite(p) && p >= 0 ? p : null;
+  });
+  return { showPrices: !!(v && v.showPrices), prices };
+}
 
 export function json(body, status = 200) {
   return new Response(JSON.stringify(body), {

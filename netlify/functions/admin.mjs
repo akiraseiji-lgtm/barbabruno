@@ -1,5 +1,5 @@
 // Painel do barbeiro. Exige a senha da variável de ambiente ADMIN_PASSWORD.
-import { json, store, readDay, keySlot, keyDay, readBody, checkAdmin, claimSlots, CFG, Core, randomUUID } from "../lib/shared.mjs";
+import { json, store, readDay, keySlot, keyDay, keySettings, readSettings, readBody, checkAdmin, claimSlots, CFG, Core, randomUUID } from "../lib/shared.mjs";
 
 export default async (req) => {
   const auth = await checkAdmin(req);
@@ -24,13 +24,26 @@ export default async (req) => {
           blocks: entries.filter((e) => e.type === "block").map((e) => e.time)
         });
       }
-      return json({ days: out });
+      return json({ days: out, settings: await readSettings(st) });
     }
 
     if (req.method !== "POST") return json({ error: "method" }, 405);
     let body;
     try { body = await readBody(req); } catch { return json({ error: "invalid" }, 400); }
     const { action, date, time, id } = body;
+    if (action === "saveSettings") {
+      // preços: número de 0 a 10000 (até 2 casas) ou vazio = sem preço
+      const prices = {};
+      for (const s of CFG.servicos) {
+        const raw = body.prices ? body.prices[s.id] : null;
+        if (raw === null || raw === undefined || raw === "") { prices[s.id] = null; continue; }
+        const n = Number(raw);
+        if (!isFinite(n) || n < 0 || n > 10000) return json({ error: "price", service: s.id }, 400);
+        prices[s.id] = Math.round(n * 100) / 100;
+      }
+      await st.setJSON(keySettings, { showPrices: !!body.showPrices, prices, at: new Date().toISOString() });
+      return json({ ok: true, settings: await readSettings(st) });
+    }
     if (!Core.isValidDate(date)) return json({ error: "date" }, 400);
 
     if (action === "cancel") {
